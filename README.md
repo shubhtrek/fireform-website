@@ -66,7 +66,9 @@ python3 -m http.server 8080
 
 ## Deployment
 
-The site is deployed via **GitHub Pages** from the `main` branch. Every push to `main` is reflected on the live site automatically. No CI pipeline or build process is needed.
+The site is deployed to **GitHub Pages** by `.github/workflows/deploy.yml`. Every push to `main` goes live automatically.
+
+Browsers keep files from GitHub Pages for 10 minutes. That's why the workflow adds a version to the CSS, JS and image links (like `styles.css?v=1a2b3c4d`), which changes when the file changes. You don't need to add `?v=` by hand.
 
 The live site is linked from the main FireForm repository as the canonical source for DPG documentation, the privacy policy, and terms of service.
 

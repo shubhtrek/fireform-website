@@ -1,0 +1,40 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time, and never stop one that is already running
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Browsers keep every file from GitHub Pages for 10 minutes. The version is git's
+      # hash of the file, so the link changes together with the file and only then.
+      - name: Add a version to CSS, JS and image links
+        run: |
+          git ls-files -s '*.css' '*.js' '*.png' '*.jpg' '*.webp' | while read -r _ hash _ file; do
+            sed -i -E "s#\"(/?$file)[^\"]*\"#\"\1?v=${hash::8}\"#g" $(git ls-files '*.html')
+          done
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5
